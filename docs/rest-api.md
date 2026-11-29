@@ -3,7 +3,7 @@
 Everything the MCP server can do is also available over a plain REST API under `/api/v1`. This is
 handy for scripts, cron jobs, and any client that doesn't speak MCP.
 
-Base URL (hosted): `https://recordings.donkeywork.dev`
+Base URL (hosted): `https://murmur.andrewmorgan.ai`
 
 ## API keys
 
@@ -25,7 +25,7 @@ a mis-scoped call returns `401`. Revoking a key takes effect immediately.
 ### Use a key
 
 ```bash
-export DWR=https://recordings.donkeywork.dev
+export DWR=https://murmur.andrewmorgan.ai
 export KEY=dk_your_key_here
 # send this header on every request:  -H "X-Api-Key: $KEY"
 ```
@@ -135,7 +135,7 @@ changes.
 
 The service also exposes an OpenAI-identical TTS surface at **`/openai/v1`**, so any OpenAI
 speech client works unmodified — point its base URL at
-`https://recordings.donkeywork.dev/openai/v1` and use a DonkeyWork API key as the OpenAI api key
+`https://murmur.andrewmorgan.ai/openai/v1` and use a DonkeyWork API key as the OpenAI api key
 (sent as `Authorization: Bearer <key>`; `X-Api-Key` works here too). Keys scoped **REST only** or
 **REST + MCP** are accepted. Errors use OpenAI's envelope
 (`{"error":{"message","type","param","code"}}`) with OpenAI's status codes.

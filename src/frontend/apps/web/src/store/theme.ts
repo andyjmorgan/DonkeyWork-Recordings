@@ -14,6 +14,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark');
 }
 
+// The storage key predates the rebrand; it is kept so returning visitors keep their theme.
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set, get) => ({
@@ -22,18 +23,12 @@ export const useThemeStore = create<ThemeState>()(
         applyTheme(theme);
         set({ theme });
       },
-      toggleTheme: () => {
-        const next: Theme = get().theme === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        set({ theme: next });
-      },
+      toggleTheme: () => get().setTheme(get().theme === 'dark' ? 'light' : 'dark'),
     }),
     {
       name: 'donkeywork-recordings-theme',
       storage: createJSONStorage(() => localStorage),
-      onRehydrateStorage: () => (state) => {
-        if (state) applyTheme(state.theme);
-      },
+      onRehydrateStorage: () => (state) => applyTheme(state?.theme ?? 'dark'),
     },
   ),
 );

@@ -33,7 +33,7 @@ public static class FeedXmlBuilder
         yield return new XElement("link", channel.HomepageLink ?? channel.SelfUrl);
         yield return new XElement("description", channel.Description);
         yield return new XElement("language", channel.Language);
-        yield return new XElement("generator", "DonkeyWork Recordings");
+        yield return new XElement("generator", "Murmur");
         yield return new XElement("lastBuildDate", DateTimeOffset.UtcNow.ToString("R", CultureInfo.InvariantCulture));
         yield return new XElement(Itunes + "type", "episodic");
         yield return new XElement(Atom + "link",

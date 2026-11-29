@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/Logo';
+import { login, takeReturnTo } from '@/lib/auth';
 import { useAuthStore } from '@/store/auth';
 
 function parseJwt(token: string): Record<string, unknown> | null {
@@ -62,28 +66,30 @@ export function LoginCallbackPage() {
     }
 
     window.history.replaceState(null, '', window.location.pathname);
-    navigate('/channels', { replace: true });
+    navigate(takeReturnTo(), { replace: true });
   }, [navigate, setTokens, setUser, initial]);
 
-  if (error) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-        <div className="w-full max-w-sm space-y-4 text-center">
-          <h1 className="text-2xl font-bold text-destructive">Login failed</h1>
-          <p className="text-muted-foreground">{error}</p>
-          <a href="/api/v1/auth/login" className="inline-block text-sm text-primary hover:underline">
-            Try again
-          </a>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm space-y-4 text-center">
-        <h1 className="text-2xl font-bold">Signing you in…</h1>
-        <p className="text-muted-foreground">Hang tight.</p>
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background p-4 text-foreground">
+      <div className="w-full max-w-sm space-y-6 text-center">
+        <Logo compact className="justify-center" imageClassName="size-16" />
+        {error ? (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <h1 className="text-2xl font-semibold tracking-tight">Sign-in failed</h1>
+              <p className="text-sm text-muted-foreground">{error}</p>
+            </div>
+            <Button variant="primary" onClick={() => login('/channels')}>Try again</Button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <h1 className="inline-flex items-center gap-2 text-2xl font-semibold tracking-tight">
+              <Loader2 className="size-5 animate-spin text-accent" />
+              Signing you in…
+            </h1>
+            <p className="text-sm text-muted-foreground">Hang tight.</p>
+          </div>
+        )}
       </div>
     </div>
   );

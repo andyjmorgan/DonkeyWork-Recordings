@@ -8,7 +8,20 @@ import { useThemeStore } from '@/store/theme';
 
 function ThemedToaster() {
   const theme = useThemeStore((s) => s.theme);
-  return <Toaster theme={theme} position="bottom-right" richColors />;
+  return (
+    <Toaster
+      theme={theme}
+      position="bottom-right"
+      toastOptions={{
+        classNames: {
+          toast: '!rounded-xl !border-border !bg-card !text-foreground !shadow-2xl !font-sans',
+          description: '!text-muted-foreground',
+          success: '[&_[data-icon]]:!text-success',
+          error: '[&_[data-icon]]:!text-danger',
+        },
+      }}
+    />
+  );
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

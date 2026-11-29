@@ -1,13 +1,15 @@
-# DonkeyWork Recordings
+# Murmur
 
 **Turn text you already have into a podcast you can subscribe to.**
 
-DonkeyWork Recordings is a self-hosted service and **MCP server** that synthesises posted text into
+Murmur is a self-hosted service and **MCP server** that synthesises posted text into
 podcast-style audio — daily briefings, document digests, release notes read aloud — and publishes it
 as standard RSS feeds that any podcast app can subscribe to. You supply the words; it produces the
 audio and the feed.
 
-Hosted at **https://recordings.donkeywork.dev** (MCP at `…/mcp`).
+Hosted at **https://murmur.andrewmorgan.ai** (MCP at `…/mcp`). Murmur was called DonkeyWork Recordings
+until November 2026; the old host `recordings.donkeywork.dev` still serves the same API, MCP and feeds,
+so existing podcast subscriptions and MCP clients keep working.
 
 ## Why use this
 
@@ -59,7 +61,7 @@ client discovers Keycloak and runs the browser auth flow on first use:
 {
   "mcpServers": {
     "donkeywork-recordings": {
-      "url": "https://recordings.donkeywork.dev/mcp"
+      "url": "https://murmur.andrewmorgan.ai/mcp"
     }
   }
 }
@@ -75,7 +77,7 @@ your text into spoken paragraphs → `create_audio_recording` → poll `get_audi
 Everything the MCP server can do is available under `/api/v1`. Authenticate with an `X-Api-Key`:
 
 ```bash
-export DWR=https://recordings.donkeywork.dev
+export DWR=https://murmur.andrewmorgan.ai
 export KEY=dk_your_key_here
 
 # Create a channel
@@ -144,11 +146,11 @@ This is a modular monolith mirroring `DonkeyWork-Agents`.
 | | |
 |---|---|
 | Backend | .NET 10, EF Core (Postgres), Kokoro TTS, SeaweedFS (S3) |
-| MCP | `ModelContextProtocol.AspNetCore` at `POST /mcp` (publicly `https://recordings.donkeywork.dev/mcp`, auth-gated via MultiAuth) |
+| MCP | `ModelContextProtocol.AspNetCore` at `POST /mcp` (publicly `https://murmur.andrewmorgan.ai/mcp`, auth-gated via MultiAuth) |
 | Auth | Keycloak (existing `Agents` realm, audience `donkeywork-recordings-api`); MultiAuth accepts a Keycloak JWT **or** a user API key, so programmatic/MCP clients can use a key. The MCP endpoint is also an OAuth 2.1 protected resource for interactive clients |
 | Frontend | React 19, Vite 7, Tailwind 3, Zustand, react-router-dom v7 — theme + auth lifted from `DonkeyWork-Agents` |
 | CI | GitHub Actions on self-hosted runners; images pushed to Nexus on main + semver tagged |
-| Infra | Provisioned out-of-band by the k3s-agentling: office cluster namespace `donkeywork-recordings` (API + web behind ingress `recordings.donkeywork.dev`), attic SeaweedFS for the public-read `recordings` bucket served at `s3.donkeywork.dev` |
+| Infra | Provisioned out-of-band by the k3s-agentling: office cluster namespace `donkeywork-recordings` (API + web behind ingress `murmur.andrewmorgan.ai`, plus the legacy `recordings.donkeywork.dev`), attic SeaweedFS for the public-read `recordings` bucket served at `s3.donkeywork.dev` |
 
 ### Layout
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FormField } from '@/components/FormField';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { collections, recordings, type AudioCollectionV1, type TtsRecordingV1 } from '@/lib/api';
 import { toast } from 'sonner';
@@ -46,7 +46,7 @@ export function MoveRecordingDialog({ open, onOpenChange, recording, onMoved }: 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Move recording</DialogTitle>
           <DialogDescription>
@@ -54,8 +54,8 @@ export function MoveRecordingDialog({ open, onOpenChange, recording, onMoved }: 
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-3 py-4">
-          <Label htmlFor="target">Target channel</Label>
+        <DialogBody>
+          <FormField label="Target channel" htmlFor="target">
           <Select value={target} onValueChange={setTarget}>
             <SelectTrigger id="target"><SelectValue placeholder="Pick a channel" /></SelectTrigger>
             <SelectContent>
@@ -64,11 +64,12 @@ export function MoveRecordingDialog({ open, onOpenChange, recording, onMoved }: 
               ))}
             </SelectContent>
           </Select>
-        </div>
+          </FormField>
+        </DialogBody>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
-          <Button type="button" onClick={handleSubmit} disabled={submitting || !target}>
+          <Button type="button" variant="primary" onClick={handleSubmit} disabled={submitting || !target}>
             {submitting ? 'Moving…' : 'Move'}
           </Button>
         </DialogFooter>

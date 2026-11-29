@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { StatusPill, type Tone } from '@/components/StatusPill';
 import { cn, withCacheBust } from '@/lib/utils';
 import type { TtsRecordingV1 } from '@/lib/api';
 
@@ -19,8 +20,15 @@ function fmt(seconds: number): string {
 
 function Transcript({ text }: { text?: string | null }) {
   if (!text) return null;
-  return <p className="mt-2 whitespace-pre-wrap break-words text-sm">{text}</p>;
+  return <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground">{text}</p>;
 }
+
+const STATUS: Record<TtsRecordingV1['status'], { tone: Tone; label: string }> = {
+  Pending: { tone: 'muted', label: 'Queued' },
+  Generating: { tone: 'info', label: 'Generating' },
+  Ready: { tone: 'success', label: 'Ready' },
+  Failed: { tone: 'danger', label: 'Failed' },
+};
 
 export function AudioPlayer({ recording, className, actions }: { recording: TtsRecordingV1; className?: string; actions?: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -78,7 +86,7 @@ export function AudioPlayer({ recording, className, actions }: { recording: TtsR
     : undefined;
 
   return (
-    <div data-testid="audio-player" className={cn('rounded-2xl border border-border bg-card p-4 space-y-4', className)}>
+    <div data-testid="audio-player" className={cn('space-y-4 rounded-2xl border border-border bg-card p-5', className)}>
       <audio
         ref={audioRef}
         src={srcUrl}
@@ -98,10 +106,19 @@ export function AudioPlayer({ recording, className, actions }: { recording: TtsR
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium">{recording.chapterTitle || recording.name}</div>
-          <div className="text-xs text-muted-foreground tabular-nums">
-            {recording.status === 'Ready'
-              ? `${fmt(position)} / ${fmt(duration)}`
-              : (recording.statusDetail ?? recording.status)}
+          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
+            {recording.status === 'Ready' ? (
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                {fmt(position)} / {fmt(duration)}
+              </span>
+            ) : (
+              <>
+                <StatusPill tone={STATUS[recording.status].tone}>{STATUS[recording.status].label}</StatusPill>
+                {recording.statusDetail && (
+                  <span className="truncate text-xs text-muted-foreground">{recording.statusDetail}</span>
+                )}
+              </>
+            )}
           </div>
         </div>
         {actions && <div className="-mr-1 -mt-1 shrink-0">{actions}</div>}
@@ -114,24 +131,25 @@ export function AudioPlayer({ recording, className, actions }: { recording: TtsR
         value={isReady ? pct : Math.round((recording.progress ?? 0) * 100)}
         onChange={onScrub}
         disabled={!isReady}
-        className="w-full accent-primary"
+        className="w-full cursor-pointer accent-accent disabled:cursor-default"
       />
 
       <div className="relative flex items-center justify-center gap-2">
-        <Button onClick={() => seek(-15)} variant="outline" size="icon" className="h-9 w-9" disabled={!isReady} title="Back 15s">
-          <SkipBack className="h-4 w-4" />
+        <Button onClick={() => seek(-15)} variant="outline" size="icon" disabled={!isReady} title="Back 15s">
+          <SkipBack />
         </Button>
         <Button
           onClick={togglePlay}
+          variant="primary"
           size="icon"
-          className="h-11 w-11 rounded-full"
+          className="size-11 rounded-full"
           disabled={!isReady}
           title={isReady ? (isPlaying ? 'Pause' : 'Play') : recording.status}
         >
-          {!isReady ? <Loader2 className="h-5 w-5 animate-spin" /> : isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
+          {!isReady ? <Loader2 className="!size-5 animate-spin" /> : isPlaying ? <Pause className="!size-5" /> : <Play className="ml-0.5 !size-5" />}
         </Button>
-        <Button onClick={() => seek(15)} variant="outline" size="icon" className="h-9 w-9" disabled={!isReady} title="Forward 15s">
-          <SkipForward className="h-4 w-4" />
+        <Button onClick={() => seek(15)} variant="outline" size="icon" disabled={!isReady} title="Forward 15s">
+          <SkipForward />
         </Button>
         <div className="absolute inset-y-0 right-0 flex items-center">
           <Button
@@ -139,7 +157,7 @@ export function AudioPlayer({ recording, className, actions }: { recording: TtsR
             variant="outline"
             size="sm"
             disabled={!isReady}
-            className="shrink-0 px-2 tabular-nums"
+            className="shrink-0 px-2 font-mono tabular-nums"
             title="Playback speed"
           >
             {speed}×
@@ -149,7 +167,7 @@ export function AudioPlayer({ recording, className, actions }: { recording: TtsR
 
       {recording.transcript && (
         <details className="border-t border-border pt-3">
-          <summary className="cursor-pointer select-none text-xs font-medium text-muted-foreground">
+          <summary className="cursor-pointer select-none text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground">
             Transcript
           </summary>
           <Transcript text={recording.transcript} />

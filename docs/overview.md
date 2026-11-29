@@ -1,6 +1,6 @@
 # Overview
 
-DonkeyWork Recordings turns **text you already have** into a **podcast you can subscribe to**. It is
+Murmur turns **text you already have** into a **podcast you can subscribe to**. It is
 built for automation: the primary client is an LLM agent talking to the **MCP server**, though a
 plain REST API is available for everything too.
 

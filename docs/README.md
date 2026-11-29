@@ -1,13 +1,13 @@
-# DonkeyWork Recordings — Documentation
+# Murmur — Documentation
 
-DonkeyWork Recordings is a self-hosted service and **MCP server** that turns posted text into
+Murmur is a self-hosted service and **MCP server** that turns posted text into
 podcast-style audio. A client — typically an LLM agent — supplies text already split into spoken
 paragraphs; the server synthesises speech with **Kokoro TTS**, stitches the chunks into an mp3 with
 ffmpeg, stores it in SeaweedFS (S3), and publishes **per-user RSS feeds** that any podcast app can
 subscribe to.
 
-The hosted instance lives at **https://recordings.donkeywork.dev** with the MCP endpoint at
-**https://recordings.donkeywork.dev/mcp**.
+The hosted instance lives at **https://murmur.andrewmorgan.ai** with the MCP endpoint at
+**https://murmur.andrewmorgan.ai/mcp**.
 
 ## Documentation map
 

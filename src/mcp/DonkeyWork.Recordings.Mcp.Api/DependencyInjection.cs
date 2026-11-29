@@ -25,15 +25,15 @@ public static class DependencyInjection
             {
                 options.ServerInfo = new Implementation
                 {
-                    Name = "DonkeyWork Recordings",
-                    Title = "DonkeyWork Recordings",
+                    Name = "Murmur",
+                    Title = "Murmur",
                     Version = "1.0.0",
-                    Description = "Text-to-speech and audio recording tools for DonkeyWork.",
-                    WebsiteUrl = "https://recordings.donkeywork.dev",
+                    Description = "Murmur (andrewmorgan.ai): turn text into podcast episodes with text-to-speech.",
+                    WebsiteUrl = "https://murmur.andrewmorgan.ai",
                     Icons = IconSizes
                         .Select(size => new Icon
                         {
-                            Source = $"{IconBaseUrl}/donkeywork-{size}.png",
+                            Source = $"{IconBaseUrl}/am-ai-{size}.png",
                             MimeType = "image/png",
                             Sizes = [$"{size}x{size}"],
                         })

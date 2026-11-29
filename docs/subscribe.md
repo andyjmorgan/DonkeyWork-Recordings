@@ -10,13 +10,13 @@ You get two kinds of feed:
 - **Master feed** — every recording across all your channels, in one feed.
 
   ```
-  https://recordings.donkeywork.dev/feeds/{userId}/all.xml
+  https://murmur.andrewmorgan.ai/feeds/{userId}/all.xml
   ```
 
 - **Per-channel feed** — one feed per channel.
 
   ```
-  https://recordings.donkeywork.dev/feeds/{userId}/{collectionId}.xml
+  https://murmur.andrewmorgan.ai/feeds/{userId}/{collectionId}.xml
   ```
 
 In the web app, the **Feed Settings** page shows and copies your master feed URL, and each **channel**
@@ -30,12 +30,12 @@ Settings** page.
 
 ## One-tap Apple Podcasts
 
-Apple Podcasts on iOS has no in-app "add a feed by URL" box, so DonkeyWork Recordings gives you a
+Apple Podcasts on iOS has no in-app "add a feed by URL" box, so Murmur gives you a
 **one-tap deep link** instead. Both the channel page and the Feed Settings page expose an **Apple
 Podcasts** button whose link swaps the `https://` scheme for `podcast://`:
 
 ```
-podcast://recordings.donkeywork.dev/feeds/{userId}/{collectionId}.xml
+podcast://murmur.andrewmorgan.ai/feeds/{userId}/{collectionId}.xml
 ```
 
 Tapping that link on your phone opens Apple Podcasts straight to your feed and adds it — no copy-paste.

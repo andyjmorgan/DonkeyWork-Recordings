@@ -1,9 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Copy, Check, MoreVertical, Trash2, FolderInput, Podcast, Pencil, Download } from 'lucide-react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, AudioLines, Copy, Check, MoreVertical, Trash2, FolderInput, Podcast, Pencil, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tabs, TabPanel } from '@/components/Tabs';
+import { ListBar, ListCard, ListEmpty, ListRows } from '@/components/ListCard';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { Callout } from '@/components/Callout';
+import { AudioCollectionFormDialog } from '@/components/audio/AudioCollectionFormDialog';
 import { backlog, collections, recordings, type AudioCollectionV1, type TtsRecordingV1 } from '@/lib/api';
 import { AudioPlayer } from '@/components/audio/AudioPlayer';
 import { BacklogSection } from '@/components/audio/BacklogSection';
@@ -41,7 +45,7 @@ function CollapsibleDescription({ text }: { text?: string | null }) {
     <div className="space-y-1">
       <p
         ref={ref}
-        className={cn('text-sm text-muted-foreground', !expanded && 'line-clamp-2')}
+        className={cn('text-sm leading-6 text-muted-foreground', !expanded && 'line-clamp-2')}
       >
         {text || 'No description'}
       </p>
@@ -49,7 +53,7 @@ function CollapsibleDescription({ text }: { text?: string | null }) {
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="text-xs font-medium text-muted-foreground hover:text-foreground"
+          className="text-xs font-medium text-muted-foreground underline decoration-accent/60 underline-offset-[3px] hover:text-accent"
         >
           {expanded ? 'Show less' : 'Show more'}
         </button>
@@ -67,6 +71,13 @@ export function ChannelDetailPage() {
   const [editing, setEditing] = useState<TtsRecordingV1 | null>(null);
   const [copiedFeed, setCopiedFeed] = useState(false);
   const [pendingBacklogCount, setPendingBacklogCount] = useState(0);
+  const [deleting, setDeleting] = useState<TtsRecordingV1 | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [editingChannel, setEditingChannel] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') === 'backlog' ? 'backlog' : 'episodes';
+  const setTab = (next: 'episodes' | 'backlog') =>
+    setSearchParams(next === 'episodes' ? {} : { tab: next }, { replace: true });
   const userId = useAuthStore((s) => s.user?.id);
 
   const load = async () => {
@@ -92,14 +103,18 @@ export function ChannelDetailPage() {
 
   useEffect(() => { load(); }, [id]);
 
-  const handleDelete = async (r: TtsRecordingV1) => {
-    if (!confirm(`Delete recording "${r.name}"?`)) return;
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
     try {
-      await recordings.delete(r.id);
-      setItems((prev) => prev.filter((x) => x.id !== r.id));
+      await recordings.delete(deleting.id);
+      setItems((prev) => prev.filter((x) => x.id !== deleting.id));
       toast.success('Recording deleted');
+      setDeleting(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Delete failed');
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -124,81 +139,110 @@ export function ChannelDetailPage() {
     setTimeout(() => setCopiedFeed(false), 2000);
   };
 
-  if (loading) return <div className="p-8 text-muted-foreground">Loading…</div>;
-  if (!collection) return <div className="p-8 text-muted-foreground">Channel not found.</div>;
+  if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!collection) {
+    return (
+      <ListCard>
+        <ListEmpty
+          icon={AudioLines}
+          title="Channel not found"
+          hint="It may have been deleted."
+          action={<Button variant="outline" asChild><Link to="/channels">All channels</Link></Button>}
+        />
+      </ListCard>
+    );
+  }
 
   const feedUrl = userId ? `${window.location.origin}/feeds/${userId}/${collection.id}.xml` : '';
   // The podcast:// scheme nudges iOS to open the feed in Apple Podcasts (which has no in-app "add by URL").
   const podcastUrl = feedUrl.replace(/^https?:\/\//, 'podcast://');
 
   return (
-    <div className="p-4 sm:p-8 mx-auto max-w-4xl space-y-6">
-      <Link to="/channels" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4 mr-1" />All channels
+    <>
+      <Link
+        to="/channels"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />All channels
       </Link>
 
-      <header className="space-y-2">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <h1 className="text-2xl font-semibold truncate min-w-0">{collection.name}</h1>
-          <div className="flex items-center gap-2 shrink-0">
-            <Button onClick={copyFeed} variant="outline" size="icon" title={copiedFeed ? 'Copied' : 'Copy feed URL'}>
-              {copiedFeed ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            </Button>
-            {podcastUrl && (
-              <Button asChild variant="outline" size="icon" title="Add to Apple Podcasts">
-                <a href={podcastUrl}>
-                  <Podcast className="h-4 w-4 text-[#9933CC]" />
-                </a>
-              </Button>
-            )}
+      <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="min-w-0">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">Channel</p>
+          <h1 className="truncate text-2xl font-semibold tracking-tight">{collection.name}</h1>
+          {/* Description spans the full width under the title rather than squeezing beside the actions. */}
+          <div className="mt-2 max-w-2xl">
+            <CollapsibleDescription text={collection.description} />
           </div>
         </div>
-        {/* Description spans the full width below the title row, rather than being
-            squeezed into the title's column next to the action buttons. */}
-        <CollapsibleDescription text={collection.description} />
-      </header>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button onClick={copyFeed} variant="outline" title="Copy this channel's RSS feed URL">
+            {copiedFeed ? <Check /> : <Copy />}
+            {copiedFeed ? 'Copied' : 'Copy feed URL'}
+          </Button>
+          {podcastUrl && (
+            <Button asChild variant="outline" title="Add to Apple Podcasts">
+              <a href={podcastUrl}>
+                <Podcast className="text-plum" />Apple Podcasts
+              </a>
+            </Button>
+          )}
+          <Button variant="outline" size="icon" title="Edit channel" aria-label="Edit channel" onClick={() => setEditingChannel(true)}>
+            <Pencil />
+          </Button>
+        </div>
+      </div>
 
-      <Tabs defaultValue="episodes">
-        <TabsList className="justify-start">
-          <TabsTrigger value="episodes">Episodes</TabsTrigger>
-          <TabsTrigger value="backlog">
-            Backlog
-            {pendingBacklogCount > 0 && (
-              <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 text-xs text-accent">
-                {pendingBacklogCount}
-              </span>
+      <div className="space-y-5">
+        <Tabs
+          label="Channel views"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { key: 'episodes', label: 'Episodes', count: items.length },
+            { key: 'backlog', label: 'Backlog', count: pendingBacklogCount },
+          ]}
+        />
+
+        {tab === 'episodes' && (
+          <TabPanel tabKey="episodes">
+            {items.length === 0 ? (
+              <ListCard>
+                <ListEmpty
+                  icon={AudioLines}
+                  title="No recordings in this channel yet"
+                  hint="Recordings are created through the MCP server or REST API. See API keys for setup."
+                  action={<Button variant="outline" asChild><Link to="/keys">Set up an API key</Link></Button>}
+                />
+              </ListCard>
+            ) : (
+              <ListCard>
+                <ListBar>
+                  <span>{items.length} {items.length === 1 ? 'episode' : 'episodes'}, newest first</span>
+                </ListBar>
+                <ListRows>
+                  {items.map((r) => (
+                    <RecordingRow
+                      key={r.id}
+                      recording={r}
+                      onUpdate={(fresh) => setItems((prev) => prev.map((x) => x.id === fresh.id ? fresh : x))}
+                      onEdit={() => setEditing(r)}
+                      onMove={() => setMoving(r)}
+                      onDelete={() => setDeleting(r)}
+                    />
+                  ))}
+                </ListRows>
+              </ListCard>
             )}
-          </TabsTrigger>
-        </TabsList>
+          </TabPanel>
+        )}
 
-        <TabsContent value="episodes" className="mt-4">
-          <section className="space-y-3">
-            {items.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-2">
-                <p className="text-muted-foreground">No recordings in this channel yet.</p>
-                <p className="text-sm text-muted-foreground">
-                  Recordings are created through the MCP server or REST API — see your Profile for setup.
-                </p>
-              </div>
-            )}
-
-            {items.map((r) => (
-              <RecordingRow
-                key={r.id}
-                recording={r}
-                onUpdate={(fresh) => setItems((prev) => prev.map((x) => x.id === fresh.id ? fresh : x))}
-                onEdit={() => setEditing(r)}
-                onMove={() => setMoving(r)}
-                onDelete={() => handleDelete(r)}
-              />
-            ))}
-          </section>
-        </TabsContent>
-
-        <TabsContent value="backlog" className="mt-4">
-          {id && <BacklogSection collectionId={id} onPendingCountChange={setPendingBacklogCount} />}
-        </TabsContent>
-      </Tabs>
+        {tab === 'backlog' && id && (
+          <TabPanel tabKey="backlog">
+            <BacklogSection collectionId={id} onPendingCountChange={setPendingBacklogCount} />
+          </TabPanel>
+        )}
+      </div>
 
       {editing && (
         <EditRecordingDialog
@@ -217,7 +261,23 @@ export function ChannelDetailPage() {
           onMoved={handleMoved}
         />
       )}
-    </div>
+
+      <AudioCollectionFormDialog
+        open={editingChannel}
+        onOpenChange={setEditingChannel}
+        editing={collection}
+        onSaved={setCollection}
+      />
+
+      <ConfirmDialog
+        open={!!deleting}
+        title="Delete recording"
+        description={deleting ? `“${deleting.chapterTitle || deleting.name}” and its audio file will be removed from the feed.` : undefined}
+        busy={deleteBusy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={confirmDelete}
+      />
+    </>
   );
 }
 
@@ -242,39 +302,41 @@ function RecordingRow({
   const downloadName = `${live.chapterTitle || live.name || 'recording'}.mp3`;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3 p-5">
       <AudioPlayer
         recording={live}
+        className="rounded-none border-0 bg-transparent p-0"
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
-                <MoreVertical className="h-4 w-4" />
+              <Button variant="ghost" size="iconSm" aria-label="Recording actions">
+                <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={onEdit}>
-                <Pencil className="h-4 w-4 mr-2" />Edit…
+              <DropdownMenuItem onSelect={onEdit}>
+                <Pencil />Edit…
               </DropdownMenuItem>
               {live.status === 'Ready' && live.filePath && (
                 <DropdownMenuItem asChild>
                   <a href={withCacheBust(live.filePath, live.updatedAt ?? live.durationSeconds)} download={downloadName}>
-                    <Download className="h-4 w-4 mr-2" />Download
+                    <Download />Download
                   </a>
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={onMove}>
-                <FolderInput className="h-4 w-4 mr-2" />Move…
+              <DropdownMenuItem onSelect={onMove}>
+                <FolderInput />Move…
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={onDelete} className="text-destructive">
-                <Trash2 className="h-4 w-4 mr-2" />Delete
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={onDelete} className="text-danger [&_svg]:!text-danger">
+                <Trash2 />Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         }
       />
       {live.status === 'Failed' && live.errorMessage && (
-        <div className="text-xs text-destructive px-4">Error: {live.errorMessage}</div>
+        <Callout tone="danger" className="text-xs">{live.errorMessage}</Callout>
       )}
     </div>
   );

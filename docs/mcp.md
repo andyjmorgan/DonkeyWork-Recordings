@@ -1,13 +1,13 @@
 # MCP guide
 
-DonkeyWork Recordings ships a first-class **MCP (Model Context Protocol) server** so an agent can
+Murmur ships a first-class **MCP (Model Context Protocol) server** so an agent can
 create channels, post recordings, watch them synthesise, and re-record — entirely over MCP, with no
 browser involved.
 
 ## Endpoint
 
 ```
-POST https://recordings.donkeywork.dev/mcp
+POST https://murmur.andrewmorgan.ai/mcp
 ```
 
 The MCP server is mounted at `POST /mcp` and is auth-gated. It supports two ways to authenticate —
@@ -25,7 +25,7 @@ Code, …) at the Keycloak authorization server. Just give the client the URL �
 {
   "mcpServers": {
     "donkeywork-recordings": {
-      "url": "https://recordings.donkeywork.dev/mcp"
+      "url": "https://murmur.andrewmorgan.ai/mcp"
     }
   }
 }
@@ -53,7 +53,7 @@ every request; a mis-scoped call returns `401`.
 {
   "mcpServers": {
     "donkeywork-recordings": {
-      "url": "https://recordings.donkeywork.dev/mcp",
+      "url": "https://murmur.andrewmorgan.ai/mcp",
       "headers": { "X-Api-Key": "dk_your_key_here" }
     }
   }

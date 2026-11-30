@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Volume2 } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FormField } from '@/components/FormField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
@@ -154,8 +154,8 @@ export function AudioCollectionFormDialog({ open, onOpenChange, editing, onSaved
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <form onSubmit={handleSubmit}>
+      <DialogContent className="max-w-2xl">
+        <form onSubmit={handleSubmit} className="contents">
           <DialogHeader>
             <DialogTitle>{editing ? 'Edit channel' : 'New channel'}</DialogTitle>
             <DialogDescription>
@@ -163,25 +163,18 @@ export function AudioCollectionFormDialog({ open, onOpenChange, editing, onSaved
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
+          <DialogBody>
+            <FormField label="Name" htmlFor="name" required>
               <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Daily News" autoFocus />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+            </FormField>
+            <FormField label="Description" htmlFor="description">
               <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={5} placeholder="What this channel is about." />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="coverImagePath">Cover image URL</Label>
-              <Input id="coverImagePath" type="url" value={coverImagePath} onChange={(e) => setCoverImagePath(e.target.value)} placeholder="https://…" />
-              <p className="text-xs text-muted-foreground">
-                Used as the podcast artwork for this channel. Leave blank to use the DonkeyWork default cover.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="defaultVoice">Default voice</Label>
+            </FormField>
+            <FormField label="Cover image URL" htmlFor="coverImagePath" hint="Used as the podcast artwork for this channel. Leave blank to use the default cover.">
+              <Input id="coverImagePath" className="font-mono" type="url" value={coverImagePath} onChange={(e) => setCoverImagePath(e.target.value)} placeholder="https://…" />
+            </FormField>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <FormField label="Default voice" htmlFor="defaultVoice">
                 <div className="flex gap-2">
                   <Select
                     value={defaultVoice || INHERIT_VALUE}
@@ -206,12 +199,11 @@ export function AudioCollectionFormDialog({ open, onOpenChange, editing, onSaved
                     onClick={() => selectedSampleUrl && playSample(selectedSampleUrl)}
                     title="Play sample"
                   >
-                    <Volume2 className="h-4 w-4" />
+                    <Volume2 />
                   </Button>
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="defaultLanguage">Default language</Label>
+              </FormField>
+              <FormField label="Default language" htmlFor="defaultLanguage">
                 <Select value={defaultLanguage || 'en-US'} onValueChange={handleLanguageChange} disabled={!voicesReady}>
                   <SelectTrigger id="defaultLanguage">
                     <SelectValue placeholder={voiceData ? 'Pick a language' : 'Loading…'} />
@@ -222,7 +214,7 @@ export function AudioCollectionFormDialog({ open, onOpenChange, editing, onSaved
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </FormField>
             </div>
             <div>
               <Button
@@ -232,18 +224,18 @@ export function AudioCollectionFormDialog({ open, onOpenChange, editing, onSaved
                 onClick={handleTest}
                 disabled={testing || !voicesReady}
               >
-                {testing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Volume2 className="h-4 w-4 mr-2" />}
+                {testing ? <Loader2 className="animate-spin" /> : <Volume2 />}
                 {testing ? 'Synthesising…' : 'Test voice'}
               </Button>
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs leading-5 text-faint-foreground">
                 Synthesises "testing, one, two, three" with the selected voice.
               </p>
             </div>
-          </div>
+          </DialogBody>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" variant="primary" disabled={submitting}>
               {submitting ? 'Saving…' : editing ? 'Save' : 'Create channel'}
             </Button>
           </DialogFooter>

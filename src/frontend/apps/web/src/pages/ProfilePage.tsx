@@ -1,66 +1,40 @@
-import { useState } from 'react';
-import { UserCircle, Copy, Check } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { initials } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
-import { Button } from '@/components/ui/button';
-import { ApiKeysPanel } from '@/components/ApiKeysPanel';
-import { toast } from 'sonner';
-
-const MCP_URL = 'https://recordings.donkeywork.dev/mcp';
 
 export function ProfilePage() {
   const user = useAuthStore((s) => s.user);
-  const [copied, setCopied] = useState(false);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(MCP_URL);
-    setCopied(true);
-    toast.success('MCP server URL copied');
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const rows: { label: string; value?: string; mono?: boolean }[] = [
+    { label: 'Name', value: user?.name },
+    { label: 'Username', value: user?.username, mono: true },
+    { label: 'Email', value: user?.email },
+    { label: 'User ID', value: user?.id, mono: true },
+  ];
 
   return (
-    <div className="p-4 sm:p-8 mx-auto max-w-2xl space-y-8">
-      <header className="flex items-center gap-4">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <UserCircle className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-semibold">Profile</h1>
-          <p className="text-sm text-muted-foreground">Account, API keys, and MCP setup.</p>
-        </div>
-      </header>
+    <>
+      <PageHeader title="Profile" description="Who you're signed in as. API keys and MCP setup live under API keys." />
 
-      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Identity</h2>
-        <dl className="grid grid-cols-3 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Name</dt>
-          <dd className="col-span-2">{user?.name ?? '—'}</dd>
-          <dt className="text-muted-foreground">Username</dt>
-          <dd className="col-span-2">{user?.username ?? '—'}</dd>
-          <dt className="text-muted-foreground">Email</dt>
-          <dd className="col-span-2">{user?.email ?? '—'}</dd>
-          <dt className="text-muted-foreground">User ID</dt>
-          <dd className="col-span-2 font-mono text-xs">{user?.id ?? '—'}</dd>
+      <section className="max-w-2xl rounded-2xl border border-border bg-card">
+        <div className="flex items-center gap-4 border-b border-border p-5">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-elevated text-sm font-semibold">
+            {initials(user?.name, user?.email)}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{user?.name ?? user?.username ?? 'Signed in'}</p>
+            {user?.email && <p className="mt-0.5 truncate text-xs text-muted-foreground">{user.email}</p>}
+          </div>
+        </div>
+        <dl className="divide-y divide-border">
+          {rows.map((row) => (
+            <div key={row.label} className="grid gap-1 px-5 py-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-4">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:pt-0.5">{row.label}</dt>
+              <dd className={row.mono ? 'break-all font-mono text-xs leading-5' : 'break-words text-sm'}>{row.value ?? '—'}</dd>
+            </div>
+          ))}
         </dl>
       </section>
-
-      <ApiKeysPanel />
-
-      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">MCP Server</h2>
-        <p className="text-xs text-muted-foreground">
-          Add this server to an MCP client (Claude, etc.) to create channels and recordings. Authenticate with an
-          {' '}<code className="font-mono text-[11px]">X-Api-Key: dk_…</code> header using a key from above (MCP scope).
-        </p>
-        <div className="space-y-3">
-          <div className="font-mono text-xs break-all p-3 rounded-lg border border-border bg-muted/50">
-            {MCP_URL}
-          </div>
-          <Button onClick={handleCopy} variant="outline" size="sm">
-            {copied ? <><Check className="h-4 w-4 mr-2" />Copied</> : <><Copy className="h-4 w-4 mr-2" />Copy URL</>}
-          </Button>
-        </div>
-      </section>
-    </div>
+    </>
   );
 }

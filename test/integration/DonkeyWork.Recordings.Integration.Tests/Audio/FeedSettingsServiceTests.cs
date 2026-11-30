@@ -25,7 +25,7 @@ public class FeedSettingsServiceTests : IClassFixture<RecordingsTestFixture>
 
         var settings = await service.GetAsync("https://recordings.donkeywork.dev");
 
-        Assert.Equal("DonkeyWork Recordings", settings.Title);
+        Assert.Equal("Murmur", settings.Title);
         Assert.Equal("en-US", settings.Language);
         Assert.False(settings.IsExplicit);
         Assert.Null(settings.Author);
@@ -101,7 +101,7 @@ public class FeedSettingsServiceTests : IClassFixture<RecordingsTestFixture>
             var service = bScope.ServiceProvider.GetRequiredService<IFeedSettingsService>();
             var settings = await service.GetAsync("https://recordings.donkeywork.dev");
 
-            Assert.Equal("DonkeyWork Recordings", settings.Title);
+            Assert.Equal("Murmur", settings.Title);
         }
     }
 }

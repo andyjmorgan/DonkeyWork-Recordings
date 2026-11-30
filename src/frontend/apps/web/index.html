@@ -3,46 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/donkeywork.png" />
-    <link rel="apple-touch-icon" href="/donkeywork.png" />
-    <title>DonkeyWork Recordings</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/am-ai-sage-light.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/brand/am-ai-sage-dark.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/brand/murmur-cover.png" />
+    <title>Murmur · andrewmorgan.ai</title>
     <meta
       name="description"
       content="Turn text into a podcast. Post paragraphs over MCP or REST — synthesised with Kokoro TTS into mp3s and published as per-user RSS feeds your podcast app subscribes to."
     />
 
-    <!-- Open Graph / WhatsApp / iMessage link preview -->
+    <!-- Open Graph / WhatsApp / iMessage link preview. Relative URLs would break scrapers, so
+         these name the canonical host. -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="DonkeyWork Recordings" />
-    <meta property="og:title" content="DonkeyWork Recordings" />
+    <meta property="og:site_name" content="andrewmorgan.ai" />
+    <meta property="og:title" content="Murmur" />
     <meta
       property="og:description"
       content="Turn text into a podcast. Post paragraphs over MCP or REST — synthesised with Kokoro TTS into mp3s and published as per-user RSS feeds your podcast app subscribes to."
     />
-    <meta property="og:url" content="https://recordings.donkeywork.dev/" />
-    <meta property="og:image" content="https://recordings.donkeywork.dev/donkeywork.png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="DonkeyWork Recordings" />
+    <meta property="og:url" content="https://murmur.andrewmorgan.ai/" />
+    <meta property="og:image" content="https://murmur.andrewmorgan.ai/brand/murmur-cover.png" />
+    <meta property="og:image:width" content="1400" />
+    <meta property="og:image:height" content="1400" />
+    <meta property="og:image:alt" content="Murmur by andrewmorgan.ai" />
 
     <!-- Twitter / X card -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="DonkeyWork Recordings" />
+    <meta name="twitter:title" content="Murmur" />
     <meta
       name="twitter:description"
       content="Turn text into a podcast. Post paragraphs over MCP or REST — synthesised with Kokoro TTS into mp3s and published as per-user RSS feeds your podcast app subscribes to."
     />
-    <meta name="twitter:image" content="https://recordings.donkeywork.dev/donkeywork.png" />
+    <meta name="twitter:image" content="https://murmur.andrewmorgan.ai/brand/murmur-cover.png" />
     <script>
-      // Apply persisted theme before render to avoid FOUC.
+      // The theme store persists {"state":{"theme":...}} under this key; apply it before paint
+      // so the first frame is right. Dark is the default.
       try {
-        var raw = localStorage.getItem('donkeywork-recordings-theme');
-        var theme = raw ? JSON.parse(raw).state.theme : 'dark';
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-      } catch {}
+        var t = JSON.parse(localStorage.getItem('donkeywork-recordings-theme') || '{}');
+        document.documentElement.classList.toggle('dark', ((t.state && t.state.theme) || 'dark') === 'dark');
+      } catch (e) {}
     </script>
   </head>
-  <body class="bg-background text-foreground">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

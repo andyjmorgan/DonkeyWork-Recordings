@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { FormField } from '@/components/FormField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { recordings, type TtsRecordingV1 } from '@/lib/api';
 import { toast } from 'sonner';
@@ -83,8 +83,8 @@ export function EditRecordingDialog({ open, onOpenChange, recording, onSaved }: 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <form onSubmit={handleSubmit}>
+      <DialogContent className="max-w-2xl">
+        <form onSubmit={handleSubmit} className="contents">
           <DialogHeader>
             <DialogTitle>Edit recording</DialogTitle>
             <DialogDescription>
@@ -93,21 +93,17 @@ export function EditRecordingDialog({ open, onOpenChange, recording, onSaved }: 
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="recName">Name</Label>
+          <DialogBody>
+            <FormField label="Name" htmlFor="recName" required>
               <Input id="recName" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="recChapter">Chapter title (optional)</Label>
+            </FormField>
+            <FormField label="Chapter title" htmlFor="recChapter">
               <Input id="recChapter" value={chapterTitle} onChange={(e) => setChapterTitle(e.target.value)} placeholder="Shown in the channel in place of the name" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="recDesc">Description</Label>
+            </FormField>
+            <FormField label="Description" htmlFor="recDesc">
               <Textarea id="recDesc" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="Show-notes for this episode." />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="recTranscript">Transcript</Label>
+            </FormField>
+            <FormField label="Transcript" htmlFor="recTranscript" hint="Separate spoken paragraphs with a blank line. Editing this and saving will re-record the audio.">
               <Textarea
                 id="recTranscript"
                 value={transcript}
@@ -116,15 +112,12 @@ export function EditRecordingDialog({ open, onOpenChange, recording, onSaved }: 
                 className="font-mono text-xs leading-relaxed"
                 placeholder="The spoken text. Separate paragraphs with a blank line."
               />
-              <p className="text-xs text-muted-foreground">
-                Separate spoken paragraphs with a blank line. Editing this and saving will re-record the audio.
-              </p>
-            </div>
-          </div>
+            </FormField>
+          </DialogBody>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
-            <Button type="submit" disabled={submitting}>{submitting ? 'Saving…' : 'Save'}</Button>
+            <Button type="submit" variant="primary" disabled={submitting}>{submitting ? 'Saving…' : 'Save'}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

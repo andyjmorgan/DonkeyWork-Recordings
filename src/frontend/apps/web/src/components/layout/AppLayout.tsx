@@ -30,8 +30,8 @@ import { logout } from '@/lib/auth'
 import { useThemeStore } from '@/store/theme'
 import { useAuthStore } from '@/store/auth'
 
-export const REPO = 'https://github.com/andyjmorgan/DonkeyWork-Recordings'
-export const DOCS = 'https://github.com/andyjmorgan/DonkeyWork-Recordings/tree/main/docs'
+export const REPO = 'https://github.com/andyjmorgan/murmur'
+export const DOCS = 'https://github.com/andyjmorgan/murmur/tree/main/docs'
 
 // Sidebar groups. Each icon carries its own hue so the rail reads at a glance when collapsed.
 const navigation: { label?: string; items: { name: string; href: string; icon: typeof Radio; color: string }[] }[] = [

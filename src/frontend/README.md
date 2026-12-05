@@ -1,4 +1,4 @@
-# DonkeyWork Recordings — Web frontend
+# Murmur — Web frontend
 
 pnpm workspace, single app for now (`apps/web`).
 

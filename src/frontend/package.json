@@ -1,9 +1,9 @@
 {
-  "name": "donkeywork-recordings-frontend",
+  "name": "murmur-frontend",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @donkeywork-recordings/web dev",
-    "build": "pnpm --filter @donkeywork-recordings/web build",
-    "preview": "pnpm --filter @donkeywork-recordings/web preview"
+    "dev": "pnpm --filter @murmur/web dev",
+    "build": "pnpm --filter @murmur/web build",
+    "preview": "pnpm --filter @murmur/web preview"
   }
 }

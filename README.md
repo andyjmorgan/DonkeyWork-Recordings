@@ -46,7 +46,7 @@ so existing podcast subscriptions and MCP clients keep working.
   interactive clients (Claude Desktop, Claude Code) *and* accepts **scoped API keys** for cron jobs
   and scripts. Either way, tools run as the same user.
 - **OpenAI-compatible TTS endpoint.** Any OpenAI speech client works unmodified against
-  `/openai/v1` (`GET /models`, `POST /audio/speech`) with a DonkeyWork API key as the bearer token —
+  `/openai/v1` (`GET /models`, `POST /audio/speech`) with a Murmur API key as the bearer token —
   one model (`kokoro`), all six OpenAI response formats, and OpenAI voice names mapped to Kokoro
   voices. See the [REST guide](./docs/rest-api.md#openai-compatible-endpoint).
 
@@ -60,7 +60,7 @@ client discovers Keycloak and runs the browser auth flow on first use:
 ```json
 {
   "mcpServers": {
-    "donkeywork-recordings": {
+    "murmur": {
       "url": "https://murmur.andrewmorgan.ai/mcp"
     }
   }
@@ -155,21 +155,21 @@ This is a modular monolith mirroring `DonkeyWork-Agents`.
 ### Layout
 
 ```
-DonkeyWork.Recordings.slnx
+Murmur.slnx
 src/
-  DonkeyWork.Recordings.Api/                       # ASP.NET Core host
-  common/DonkeyWork.Recordings.Persistence/        # EF Core, RecordingsDbContext, migrations
-  identity/DonkeyWork.Recordings.Identity.{Contracts,Core,Api}/
-  storage/DonkeyWork.Recordings.Storage.{Contracts,Core,Api}/
-  audio/DonkeyWork.Recordings.Audio.{Contracts,Core,Api}/   # feature core (named Audio to avoid host name collision); MCP tools live in Audio.Api/McpTools/AudioTools.cs
-  mcp/DonkeyWork.Recordings.Mcp.{Contracts,Core,Api}/       # hosting glue only — Mcp.Api maps POST /mcp; the tools themselves are in the Audio feature module above
+  Murmur.Api/                       # ASP.NET Core host
+  common/Murmur.Persistence/        # EF Core, RecordingsDbContext, migrations
+  identity/Murmur.Identity.{Contracts,Core,Api}/
+  storage/Murmur.Storage.{Contracts,Core,Api}/
+  audio/Murmur.Audio.{Contracts,Core,Api}/   # feature core (named Audio to avoid host name collision); MCP tools live in Audio.Api/McpTools/AudioTools.cs
+  mcp/Murmur.Mcp.{Contracts,Core,Api}/       # hosting glue only — Mcp.Api maps POST /mcp; the tools themselves are in the Audio feature module above
   frontend/                                        # pnpm workspace
     apps/web/                                      # Vite SPA
 test/
-  audio/DonkeyWork.Recordings.Audio.Core.Tests/    # unit
-  integration/DonkeyWork.Recordings.Integration.Tests/  # WebApplicationFactory + Testcontainers Postgres
-  smoke/DonkeyWork.Recordings.Smoke.Tests/         # opt-in: Category=LiveSmoke against real Kokoro
-  e2e/DonkeyWork.Recordings.E2E.Tests/             # opt-in .NET skeleton (Category=E2E); the live browser e2e is the Playwright suite in src/frontend/apps/web/e2e/
+  audio/Murmur.Audio.Core.Tests/    # unit
+  integration/Murmur.Integration.Tests/  # WebApplicationFactory + Testcontainers Postgres
+  smoke/Murmur.Smoke.Tests/         # opt-in: Category=LiveSmoke against real Kokoro
+  e2e/Murmur.E2E.Tests/             # opt-in .NET skeleton (Category=E2E); the live browser e2e is the Playwright suite in src/frontend/apps/web/e2e/
 docker-compose.dev.yml                             # Postgres for local dev
 Dockerfile                                         # full multi-stage backend build (for local)
 Dockerfile.runtime                                 # runtime-only backend (CI publishes ./publish, image consumes it)
@@ -188,16 +188,16 @@ kubectl --context=office port-forward -n kokoro-tts svc/kokoro-tts 8000:8000 &
 
 # 3. Run migrations + start the backend
 dotnet ef database update \
-  --project src/common/DonkeyWork.Recordings.Persistence \
-  --startup-project src/DonkeyWork.Recordings.Api
-dotnet run --project src/DonkeyWork.Recordings.Api
+  --project src/common/Murmur.Persistence \
+  --startup-project src/Murmur.Api
+dotnet run --project src/Murmur.Api
 
 # 4. Start the SPA
 cd src/frontend && pnpm install && pnpm dev
 # → http://localhost:5199
 ```
 
-`src/DonkeyWork.Recordings.Api/appsettings.Development.json` is gitignored — drop a local copy with
+`src/Murmur.Api/appsettings.Development.json` is gitignored — drop a local copy with
 Postgres connection string, attic S3 creds (admin key from the agentling for dev), and Keycloak
 config. See the parent `appsettings.json` for the shape.
 
@@ -206,7 +206,7 @@ config. See the parent `appsettings.json` for the shape.
 - **PR → `main`**: `pr-build-test.yml` — full backend + frontend build + CI-tier tests.
   No images pushed.
 - **Push to `main`**: `docker-build.yml` — same build + test, then pushes
-  `{registry}/donkeywork-recordings/api:{tag}` and `…/web:{tag}` to Nexus,
+  `{registry}/murmur/api:{tag}` and `…/web:{tag}` to Nexus,
   and creates a `v{semver}` git tag for the release.
 - **PR touching `src/frontend/**`** (or `workflow_dispatch`): `e2e.yml` — runs the
   Playwright browser suite (`src/frontend/apps/web/e2e/`, mobile-layout checks) against a real

@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Murmur.Audio.Contracts\Murmur.Audio.Contracts.csproj" />
+    <ProjectReference Include="..\..\common\Murmur.Persistence\Murmur.Persistence.csproj" />
+    <ProjectReference Include="..\..\identity\Murmur.Identity.Contracts\Murmur.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\storage\Murmur.Storage.Contracts\Murmur.Storage.Contracts.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
+    <PackageReference Include="OpenAI" Version="2.10.0" />
+  </ItemGroup>
+
+</Project>

@@ -5,40 +5,40 @@ COPY *.slnx ./
 COPY _nuget.config nuget.config
 
 # Host
-COPY src/DonkeyWork.Recordings.Api/*.csproj src/DonkeyWork.Recordings.Api/
+COPY src/Murmur.Api/*.csproj src/Murmur.Api/
 
 # Common
-COPY src/common/DonkeyWork.Recordings.Persistence/*.csproj src/common/DonkeyWork.Recordings.Persistence/
+COPY src/common/Murmur.Persistence/*.csproj src/common/Murmur.Persistence/
 
 # Identity
-COPY src/identity/DonkeyWork.Recordings.Identity.Api/*.csproj src/identity/DonkeyWork.Recordings.Identity.Api/
-COPY src/identity/DonkeyWork.Recordings.Identity.Contracts/*.csproj src/identity/DonkeyWork.Recordings.Identity.Contracts/
-COPY src/identity/DonkeyWork.Recordings.Identity.Core/*.csproj src/identity/DonkeyWork.Recordings.Identity.Core/
+COPY src/identity/Murmur.Identity.Api/*.csproj src/identity/Murmur.Identity.Api/
+COPY src/identity/Murmur.Identity.Contracts/*.csproj src/identity/Murmur.Identity.Contracts/
+COPY src/identity/Murmur.Identity.Core/*.csproj src/identity/Murmur.Identity.Core/
 
 # Storage
-COPY src/storage/DonkeyWork.Recordings.Storage.Api/*.csproj src/storage/DonkeyWork.Recordings.Storage.Api/
-COPY src/storage/DonkeyWork.Recordings.Storage.Contracts/*.csproj src/storage/DonkeyWork.Recordings.Storage.Contracts/
-COPY src/storage/DonkeyWork.Recordings.Storage.Core/*.csproj src/storage/DonkeyWork.Recordings.Storage.Core/
+COPY src/storage/Murmur.Storage.Api/*.csproj src/storage/Murmur.Storage.Api/
+COPY src/storage/Murmur.Storage.Contracts/*.csproj src/storage/Murmur.Storage.Contracts/
+COPY src/storage/Murmur.Storage.Core/*.csproj src/storage/Murmur.Storage.Core/
 
 # Audio
-COPY src/audio/DonkeyWork.Recordings.Audio.Api/*.csproj src/audio/DonkeyWork.Recordings.Audio.Api/
-COPY src/audio/DonkeyWork.Recordings.Audio.Contracts/*.csproj src/audio/DonkeyWork.Recordings.Audio.Contracts/
-COPY src/audio/DonkeyWork.Recordings.Audio.Core/*.csproj src/audio/DonkeyWork.Recordings.Audio.Core/
+COPY src/audio/Murmur.Audio.Api/*.csproj src/audio/Murmur.Audio.Api/
+COPY src/audio/Murmur.Audio.Contracts/*.csproj src/audio/Murmur.Audio.Contracts/
+COPY src/audio/Murmur.Audio.Core/*.csproj src/audio/Murmur.Audio.Core/
 
 # Mcp
-COPY src/mcp/DonkeyWork.Recordings.Mcp.Api/*.csproj src/mcp/DonkeyWork.Recordings.Mcp.Api/
-COPY src/mcp/DonkeyWork.Recordings.Mcp.Contracts/*.csproj src/mcp/DonkeyWork.Recordings.Mcp.Contracts/
-COPY src/mcp/DonkeyWork.Recordings.Mcp.Core/*.csproj src/mcp/DonkeyWork.Recordings.Mcp.Core/
+COPY src/mcp/Murmur.Mcp.Api/*.csproj src/mcp/Murmur.Mcp.Api/
+COPY src/mcp/Murmur.Mcp.Contracts/*.csproj src/mcp/Murmur.Mcp.Contracts/
+COPY src/mcp/Murmur.Mcp.Core/*.csproj src/mcp/Murmur.Mcp.Core/
 
 ENV DOTNET_SYSTEM_NET_HTTP_USESOCKETSHTTPHANDLER=0
 ENV NUGET_HTTP_TIMEOUT=300
-RUN dotnet restore src/DonkeyWork.Recordings.Api/DonkeyWork.Recordings.Api.csproj \
+RUN dotnet restore src/Murmur.Api/Murmur.Api.csproj \
     --disable-parallel --verbosity minimal \
-    || (sleep 30 && dotnet restore src/DonkeyWork.Recordings.Api/DonkeyWork.Recordings.Api.csproj --disable-parallel --verbosity minimal)
+    || (sleep 30 && dotnet restore src/Murmur.Api/Murmur.Api.csproj --disable-parallel --verbosity minimal)
 
 COPY src/ src/
 
-RUN dotnet publish src/DonkeyWork.Recordings.Api/DonkeyWork.Recordings.Api.csproj \
+RUN dotnet publish src/Murmur.Api/Murmur.Api.csproj \
     -c Release -o /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
@@ -49,4 +49,4 @@ WORKDIR /app
 EXPOSE 8080
 ENV DOTNET_ROLL_FORWARD=LatestMajor
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "DonkeyWork.Recordings.Api.dll"]
+ENTRYPOINT ["dotnet", "Murmur.Api.dll"]

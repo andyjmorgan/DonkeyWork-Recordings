@@ -135,7 +135,7 @@ changes.
 
 The service also exposes an OpenAI-identical TTS surface at **`/openai/v1`**, so any OpenAI
 speech client works unmodified — point its base URL at
-`https://murmur.andrewmorgan.ai/openai/v1` and use a DonkeyWork API key as the OpenAI api key
+`https://murmur.andrewmorgan.ai/openai/v1` and use a Murmur API key as the OpenAI api key
 (sent as `Authorization: Bearer <key>`; `X-Api-Key` works here too). Keys scoped **REST only** or
 **REST + MCP** are accepted. Errors use OpenAI's envelope
 (`{"error":{"message","type","param","code"}}`) with OpenAI's status codes.

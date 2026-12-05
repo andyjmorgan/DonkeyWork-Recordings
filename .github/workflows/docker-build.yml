@@ -16,8 +16,8 @@ concurrency:
 
 env:
   REGISTRY: ${{ vars.DOCKER_REGISTRY }}
-  BACKEND_IMAGE: donkeywork-recordings/api
-  FRONTEND_IMAGE: donkeywork-recordings/web
+  BACKEND_IMAGE: murmur/api
+  FRONTEND_IMAGE: murmur/web
 
 jobs:
   changes:
@@ -64,14 +64,14 @@ jobs:
         run: cp _nuget.config nuget.config
 
       - name: Restore
-        run: dotnet restore DonkeyWork.Recordings.slnx
+        run: dotnet restore Murmur.slnx
 
       - name: Build
-        run: dotnet build DonkeyWork.Recordings.slnx -c Release --no-restore
+        run: dotnet build Murmur.slnx -c Release --no-restore
 
       - name: Test (CI tier)
         run: |
-          dotnet test DonkeyWork.Recordings.slnx -c Release --no-build --verbosity normal \
+          dotnet test Murmur.slnx -c Release --no-build --verbosity normal \
             --filter "Category!=LiveSmoke&Category!=E2E"
 
   test-frontend:
@@ -101,7 +101,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Type check
-        run: pnpm --filter @donkeywork-recordings/web exec tsc -b
+        run: pnpm --filter @murmur/web exec tsc -b
 
       - name: Build
         run: pnpm run build
@@ -132,7 +132,7 @@ jobs:
 
       - name: Publish
         run: |
-          dotnet publish src/DonkeyWork.Recordings.Api/DonkeyWork.Recordings.Api.csproj \
+          dotnet publish src/Murmur.Api/Murmur.Api.csproj \
             -c Release -o ./publish /p:UseAppHost=false
 
       - name: Set up Docker Buildx

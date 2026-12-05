@@ -1,0 +1,41 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Murmur.Api/Murmur.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/audio/">
+    <Project Path="src/audio/Murmur.Audio.Api/Murmur.Audio.Api.csproj" />
+    <Project Path="src/audio/Murmur.Audio.Contracts/Murmur.Audio.Contracts.csproj" />
+    <Project Path="src/audio/Murmur.Audio.Core/Murmur.Audio.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/common/">
+    <Project Path="src/common/Murmur.Persistence/Murmur.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/src/identity/">
+    <Project Path="src/identity/Murmur.Identity.Api/Murmur.Identity.Api.csproj" />
+    <Project Path="src/identity/Murmur.Identity.Contracts/Murmur.Identity.Contracts.csproj" />
+    <Project Path="src/identity/Murmur.Identity.Core/Murmur.Identity.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/mcp/">
+    <Project Path="src/mcp/Murmur.Mcp.Api/Murmur.Mcp.Api.csproj" />
+    <Project Path="src/mcp/Murmur.Mcp.Contracts/Murmur.Mcp.Contracts.csproj" />
+    <Project Path="src/mcp/Murmur.Mcp.Core/Murmur.Mcp.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/storage/">
+    <Project Path="src/storage/Murmur.Storage.Api/Murmur.Storage.Api.csproj" />
+    <Project Path="src/storage/Murmur.Storage.Contracts/Murmur.Storage.Contracts.csproj" />
+    <Project Path="src/storage/Murmur.Storage.Core/Murmur.Storage.Core.csproj" />
+  </Folder>
+  <Folder Name="/test/" />
+  <Folder Name="/test/audio/">
+    <Project Path="test/audio/Murmur.Audio.Core.Tests/Murmur.Audio.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/e2e/">
+    <Project Path="test/e2e/Murmur.E2E.Tests/Murmur.E2E.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/integration/">
+    <Project Path="test/integration/Murmur.Integration.Tests/Murmur.Integration.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/smoke/">
+    <Project Path="test/smoke/Murmur.Smoke.Tests/Murmur.Smoke.Tests.csproj" />
+  </Folder>
+</Solution>

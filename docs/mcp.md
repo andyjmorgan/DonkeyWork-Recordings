@@ -24,7 +24,7 @@ Code, â€¦) at the Keycloak authorization server. Just give the client the URL â€
 ```json
 {
   "mcpServers": {
-    "donkeywork-recordings": {
+    "murmur": {
       "url": "https://murmur.andrewmorgan.ai/mcp"
     }
   }
@@ -52,7 +52,7 @@ every request; a mis-scoped call returns `401`.
 ```json
 {
   "mcpServers": {
-    "donkeywork-recordings": {
+    "murmur": {
       "url": "https://murmur.andrewmorgan.ai/mcp",
       "headers": { "X-Api-Key": "dk_your_key_here" }
     }
